@@ -1,0 +1,33 @@
+env:
+  contexts:
+    - name: flowops-api
+      urls:
+        - http://localhost:8080/api/v1
+      includePaths:
+        - http://localhost:8080/api/v1/.*
+        - http://localhost:8080/actuator/health
+      excludePaths:
+        - http://localhost:8080/api/v1/auth/logout
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: openapi
+    parameters:
+      apiUrl: http://localhost:8080/v3/api-docs
+      targetUrl: http://localhost:8080
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: activeScan
+    parameters:
+      context: flowops-api
+      policy: API-minimal
+      maxScanDurationInMins: 5
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: ./zap-reports
+      reportFile: flowops360-zap-report.html

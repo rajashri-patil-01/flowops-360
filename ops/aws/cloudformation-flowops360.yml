@@ -1,0 +1,165 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FlowOps 360 - AWS ECR Repositories, ECS Fargate Cluster, S3 Frontend/Backups, CloudWatch Logs & Secrets Skeleton
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: prod
+    AllowedValues: [staging, prod]
+
+Resources:
+  BackendEcrRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: flowops360-backend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  FrontendEcrRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: flowops360-frontend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  AnalyticsEcrRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: flowops360-analytics
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  FrontendSpaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "flowops360-spa-${EnvironmentName}-${AWS::AccountId}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  BackupAndDocumentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "flowops360-docs-${EnvironmentName}-${AWS::AccountId}"
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  EcsCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub "flowops360-${EnvironmentName}"
+      ClusterSettings:
+        - Name: containerInsights
+          Value: enabled
+
+  BackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /ecs/flowops360-backend
+      RetentionInDays: 30
+
+  AnalyticsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /ecs/flowops360-analytics
+      RetentionInDays: 30
+
+  AppSecrets:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "flowops360/${EnvironmentName}"
+      Description: FlowOps 360 runtime database, cache, broker, JWT and webhook secrets (populate actual values in AWS Console/CLI)
+      SecretString: !Sub |
+        {
+          "DB_HOST": "CHANGE_ME_RDS_ENDPOINT",
+          "DB_USER": "flowops",
+          "DB_PASSWORD": "CHANGE_ME_STRONG_DB_PASSWORD",
+          "REDIS_HOST": "CHANGE_ME_ELASTICACHE_ENDPOINT",
+          "REDIS_PASSWORD": "CHANGE_ME_REDIS_AUTH_TOKEN",
+          "RABBITMQ_HOST": "CHANGE_ME_AMAZONMQ_HOST",
+          "RABBITMQ_USER": "flowops_mq",
+          "RABBITMQ_PASSWORD": "CHANGE_ME_MQ_PASSWORD",
+          "CORS_ALLOWED_ORIGINS": "https://app.example.in",
+          "JWT_SECRET": "CHANGE_ME_AT_LEAST_32_BYTE_RANDOM_SECRET",
+          "PAYMENT_WEBHOOK_SECRET": "CHANGE_ME_HMAC_WEBHOOK_SECRET",
+          "ANALYTICS_INTERNAL_KEY": "CHANGE_ME_INTERNAL_ANALYTICS_KEY"
+        }
+
+  EcsTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: flowops360-ecs-execution-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: ReadFlowOpsSecrets
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Ref AppSecrets
+
+  EcsTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: flowops360-ecs-task-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: FlowOpsS3DocumentsAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:ListBucket
+                Resource:
+                  - !GetAtt BackupAndDocumentsBucket.Arn
+                  - !Sub "${BackupAndDocumentsBucket.Arn}/*"
+
+Outputs:
+  EcsClusterName:
+    Value: !Ref EcsCluster
+  BackendEcrUri:
+    Value: !GetAtt BackendEcrRepo.RepositoryUri
+  FrontendEcrUri:
+    Value: !GetAtt FrontendEcrRepo.RepositoryUri
+  AnalyticsEcrUri:
+    Value: !GetAtt AnalyticsEcrRepo.RepositoryUri
+  FrontendBucketName:
+    Value: !Ref FrontendSpaBucket
+  DocumentsBucketName:
+    Value: !Ref BackupAndDocumentsBucket
+  SecretsArn:
+    Value: !Ref AppSecrets

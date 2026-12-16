@@ -1,0 +1,81 @@
+{
+  "title": "FlowOps 360 - Enterprise SaaS Observability",
+  "uid": "flowops360-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "tags": ["flowops360", "spring-boot", "enterprise"],
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Orders Created (Total)",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "flowops_orders_created_total", "legendFormat": "Orders" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Payments Succeeded (Total)",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "flowops_payments_succeeded_total", "legendFormat": "Succeeded" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Security Rate-Limit Blocks",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "flowops_security_ratelimit_blocked_total", "legendFormat": "429 Blocked" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Outbox Event Backlog Gauge",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "flowops_outbox_total_count", "legendFormat": "Outbox Count" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HTTP Request Latency (p95 seconds)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{uri!~\"/actuator.*\"}[5m])) by (le, uri))",
+          "legendFormat": "{{uri}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "JVM Heap Used vs Max",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        { "expr": "sum(jvm_memory_used_bytes{area=\"heap\"})", "legendFormat": "Heap Used" },
+        { "expr": "sum(jvm_memory_max_bytes{area=\"heap\"})", "legendFormat": "Heap Max" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "HikariCP Connection Pool",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        { "expr": "hikaricp_connections_active", "legendFormat": "Active" },
+        { "expr": "hikaricp_connections_pending", "legendFormat": "Pending" }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Login Lockouts & Payment Failures",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        { "expr": "rate(flowops_security_login_locked_total[5m])", "legendFormat": "Account Lockouts/s" },
+        { "expr": "rate(flowops_payments_failed_total[5m])", "legendFormat": "Failed Payments/s" }
+      ]
+    }
+  ]
+}

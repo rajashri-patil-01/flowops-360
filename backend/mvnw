@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+set -eu
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+DIST_URL="$(grep '^distributionUrl=' "$SCRIPT_DIR/.mvn/wrapper/maven-wrapper.properties" | cut -d= -f2-)"
+ZIP_NAME="${DIST_URL##*/}"
+DIST_NAME="${ZIP_NAME%-bin.zip}"
+TARGET_DIR="${HOME}/.m2/wrapper/dists/${DIST_NAME}"
+MVN_BIN="${TARGET_DIR}/${DIST_NAME}/bin/mvn"
+
+if [ ! -x "$MVN_BIN" ]; then
+  mkdir -p "$TARGET_DIR"
+  TMP_ZIP="${TARGET_DIR}/${ZIP_NAME}"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$DIST_URL" -o "$TMP_ZIP"
+  else
+    wget -qO "$TMP_ZIP" "$DIST_URL"
+  fi
+  unzip -q -o "$TMP_ZIP" -d "$TARGET_DIR"
+  rm -f "$TMP_ZIP"
+fi
+
+exec "$MVN_BIN" "$@"

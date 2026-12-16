@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "flowops360-backend"
+    metrics_path: "/actuator/prometheus"
+    scrape_interval: 15s
+    # In production with protect-observability=true, supply an Authorization bearer token via mounted file
+    # authorization:
+    #   credentials_file: /etc/prometheus/flowops_token
+    static_configs:
+      - targets: ["backend:8080"]
+        labels:
+          service: "flowops360-api"
+          environment: "docker"
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

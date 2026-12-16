@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-[#F7F8FA] text-slate-900 dark:bg-[#090A0F] dark:text-slate-100 transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .erp-card {
+    @apply bg-white dark:bg-[#10121A] rounded-xl border border-slate-200/80 dark:border-white/[0.08] shadow-card transition-all duration-200;
+  }
+
+  .erp-card-hover {
+    @apply erp-card hover:border-slate-300/90 dark:hover:border-white/[0.14] hover:shadow-elevated;
+  }
+
+  .erp-input {
+    @apply w-full px-3 py-2 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-slate-50/70 dark:bg-[#0B0D14] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#10121A] focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 outline-none transition-all duration-150;
+  }
+
+  .erp-btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-b from-[#5B52F0] to-[#4F46E5] hover:from-[#635BFF] hover:to-[#4338CA] active:scale-[0.97] text-white text-xs font-semibold shadow-[0_1px_2px_rgba(79,70,229,0.28),inset_0_1px_0_rgba(255,255,255,0.2)] disabled:opacity-50 transition-all duration-150;
+  }
+
+  .erp-btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#151822] hover:bg-slate-50 dark:hover:bg-[#1B1F2C] active:scale-[0.97] text-slate-700 dark:text-slate-200 text-xs font-medium disabled:opacity-50 transition-all duration-150;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  .animate-enter {
+    animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-modal {
+    animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-drawer {
+    animation: drawerSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-toast {
+    animation: toastSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-flow-dash {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .animate-float-slow {
+    animation: floatSlow 5.5s ease-in-out infinite;
+  }
+  .stagger-1 { animation-delay: 40ms; }
+  .stagger-2 { animation-delay: 80ms; }
+  .stagger-3 { animation-delay: 120ms; }
+  .stagger-4 { animation-delay: 160ms; }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes drawerSlide {
+  from {
+    opacity: 0.6;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}

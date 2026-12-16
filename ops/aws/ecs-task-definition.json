@@ -1,0 +1,87 @@
+{
+  "family": "flowops360-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/flowops360-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/flowops360-ecs-task-role",
+  "containerDefinitions": [
+    {
+      "name": "flowops360-backend",
+      "image": "ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/flowops360-backend:IMAGE_TAG",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "prod" },
+        { "name": "DB_NAME", "value": "flowops360" },
+        { "name": "DB_PORT", "value": "3306" },
+        { "name": "DB_USE_SSL", "value": "true" },
+        { "name": "DB_REQUIRE_SSL", "value": "true" },
+        { "name": "REDIS_PORT", "value": "6379" },
+        { "name": "SPRING_DATA_REDIS_SSL_ENABLED", "value": "true" },
+        { "name": "RABBITMQ_PORT", "value": "5671" },
+        { "name": "SPRING_RABBITMQ_SSL_ENABLED", "value": "true" },
+        { "name": "REQUIRE_HTTPS", "value": "true" },
+        { "name": "PAYMENT_SANDBOX_ENABLED", "value": "false" },
+        { "name": "ANALYTICS_SERVICE_URL", "value": "http://127.0.0.1:8000" }
+      ],
+      "secrets": [
+        { "name": "DB_HOST", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:DB_HOST::" },
+        { "name": "DB_USER", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:DB_USER::" },
+        { "name": "DB_PASSWORD", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:DB_PASSWORD::" },
+        { "name": "REDIS_HOST", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:REDIS_HOST::" },
+        { "name": "REDIS_PASSWORD", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:REDIS_PASSWORD::" },
+        { "name": "RABBITMQ_HOST", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:RABBITMQ_HOST::" },
+        { "name": "RABBITMQ_USER", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:RABBITMQ_USER::" },
+        { "name": "RABBITMQ_PASSWORD", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:RABBITMQ_PASSWORD::" },
+        { "name": "CORS_ALLOWED_ORIGINS", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:CORS_ALLOWED_ORIGINS::" },
+        { "name": "JWT_SECRET", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:JWT_SECRET::" },
+        { "name": "PAYMENT_WEBHOOK_SECRET", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:PAYMENT_WEBHOOK_SECRET::" },
+        { "name": "ANALYTICS_INTERNAL_KEY", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:ANALYTICS_INTERNAL_KEY::" }
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/flowops360-backend",
+          "awslogs-region": "AWS_REGION",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    },
+    {
+      "name": "flowops360-analytics",
+      "image": "ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/flowops360-analytics:IMAGE_TAG",
+      "essential": false,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "secrets": [
+        { "name": "ANALYTICS_INTERNAL_KEY", "valueFrom": "arn:aws:secretsmanager:AWS_REGION:ACCOUNT_ID:secret:flowops360/prod:ANALYTICS_INTERNAL_KEY::" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/flowops360-analytics",
+          "awslogs-region": "AWS_REGION",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
