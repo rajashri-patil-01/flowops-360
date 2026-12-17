@@ -16,7 +16,7 @@ public class InvoiceSequence {
     @EmbeddedId
     private InvoiceSequenceId id;
 
-    @Column(name = "last_value", nullable = false)
+    @Column(name = "`last_value`", nullable = false)
     private long lastValue = 0L;
 
     protected InvoiceSequence() {

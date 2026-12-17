@@ -181,7 +181,7 @@ CREATE INDEX idx_webhook_status ON webhook_events (status, created_at);
 CREATE TABLE invoice_sequences (
     organization_id BIGINT NOT NULL,
     fiscal_year INT NOT NULL,
-    last_value BIGINT NOT NULL DEFAULT 0,
+    `last_value` BIGINT NOT NULL DEFAULT 0,
     PRIMARY KEY (organization_id, fiscal_year),
     CONSTRAINT fk_inv_seq_org FOREIGN KEY (organization_id) REFERENCES organizations (id)
 ) ENGINE=InnoDB;
