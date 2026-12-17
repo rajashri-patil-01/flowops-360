@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: flowops360-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /actuator/health/liveness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx280m -Xms128m -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m"
+      - key: DB_POOL_MAX
+        value: "10"
+      - key: DB_POOL_MIN_IDLE
+        value: "2"
+      - key: DB_USE_SSL
+        value: "true"
+      - key: DB_REQUIRE_SSL
+        value: "true"
+      - key: REDIS_ENABLED
+        value: "false"
+      - key: RABBITMQ_LISTENER_AUTO_START
+        value: "false"
+      - key: REQUIRE_HTTPS
+        value: "true"
+      - key: PROTECT_OBSERVABILITY
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: ANALYTICS_INTERNAL_KEY
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: ANALYTICS_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: flowops360-analytics
+    runtime: docker
+    dockerfilePath: ./python-analytics/Dockerfile
+    dockerContext: ./python-analytics
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: INTERNAL_API_KEY
+        sync: false
