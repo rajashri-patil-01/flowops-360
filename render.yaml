@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: flowops360-backend
+    name: flowops360-rajashri-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -44,12 +44,12 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: "https://flowops360-rajashri-web.onrender.com"
       - key: ANALYTICS_SERVICE_URL
         sync: false
 
   - type: web
-    name: flowops360-analytics
+    name: flowops360-rajashri-ai
     runtime: docker
     dockerfilePath: ./python-analytics/Dockerfile
     dockerContext: ./python-analytics
@@ -61,3 +61,20 @@ services:
         value: "8000"
       - key: ANALYTICS_SERVICE_KEY
         sync: false
+
+  - type: web
+    name: flowops360-rajashri-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && VITE_API_BASE_URL="https://${FLOWOPS_BACKEND_HOST}/api/v1" npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: FLOWOPS_BACKEND_HOST
+        fromService:
+          type: web
+          name: flowops360-rajashri-api
+          property: host
